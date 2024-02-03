@@ -32,8 +32,10 @@ export class KeyPairs {
 
   constructor(
     kvNamespace: KVNamespace,
-    private store = KV<KeypairsKV, 'keypairs'>(kvNamespace, 'keypairs'),
     options?: Partial<typeof KeyPairs.defaultOpts>,
+    /** @ignore */
+    private store = KV<KeypairsKV, 'keypairs'>(kvNamespace, 'keypairs'),
+    /** @ignore */
     private config = Object.assign(KeyPairs.defaultOpts, options),
   ) {}
 
