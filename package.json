@@ -1,12 +1,16 @@
 {
   "name": "cftools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "",
   "type": "module",
   "exports": {
     "./kv": {
       "import": "./dist/kv.js",
       "types": "./dist/kv.d.ts"
+    },
+    "./sentry": {
+      "import": "./dist/sentry.js",
+      "types": "./dist/sentry.d.ts"
     },
     "./jwt": {
       "import": "./dist/jwt/index.js",
@@ -34,8 +38,9 @@
   },
   "homepage": "https://github.com/vpctorr/cftools#readme",
   "dependencies": {
-    "jose-browser-runtime": "^5.2.1",
     "@cloudflare/workers-types": "^4.20240129.0",
+    "jose-browser-runtime": "^5.2.1",
+    "toucan-js": "^3.3.1",
     "type-fest": "^4.10.2"
   },
   "devDependencies": {
