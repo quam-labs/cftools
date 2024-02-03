@@ -1,9 +1,13 @@
 {
   "name": "cftools",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "",
   "type": "module",
   "exports": {
+    "./challenge": {
+      "import": "./dist/challenge/index.js",
+      "types": "./dist/challenge/index.d.ts"
+    },
     "./email": {
       "import": "./dist/email.js",
       "types": "./dist/email.d.ts"

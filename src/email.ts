@@ -1,17 +1,20 @@
-type EmailAddress = `${string}@${string}.${string}`
-type ContentType = 'text/html' | 'text/plain'
+export type EmailAddress = `${string}@${string}.${string}`
+export type ContentType = 'text/html' | 'text/plain'
+export type Contact = { email: EmailAddress; name?: string }
 
 type EmailRequestBody = {
   personalizations: {
-    to: { email: EmailAddress; name?: string }[]
+    to: Contact[]
     dkim_domain: string
     dkim_selector: string
     dkim_private_key: string
   }[]
-  from: { email: EmailAddress; name?: string }
+  from: Contact
   subject: string
   content: { type: ContentType; value: string }[]
 }
+
+export type DKIM = { dkim_selector: string; dkim_private_key: string }
 
 export class Email {
   personalization: Partial<EmailRequestBody['personalizations'][number]>
@@ -19,17 +22,17 @@ export class Email {
   subject: EmailRequestBody['subject']
   contents: EmailRequestBody['content'][number]
 
-  constructor(personalization: { dkim_selector: string; dkim_private_key: string }) {
+  constructor(personalization: DKIM) {
     this.#set('personalization', personalization)
   }
 
-  From = (from: { email: EmailAddress; name?: string }) => {
+  From = (from: Contact) => {
     this.#set('from', from)
     this.#set('personalization', { dkim_domain: from.email.split('@')[1] })
     return { To: this.To }
   }
 
-  private To = (to: { email: EmailAddress; name?: string }) => {
+  private To = (to: Contact) => {
     this.#set('personalization', { to: [to] })
     return { Subject: this.Subject }
   }
@@ -66,3 +69,5 @@ export class Email {
 
   #set = <T extends keyof this>(target: T, value: this[T]) => this[target] = Object.assign({}, this[target], value)
 }
+
+export type * as EmailTypes from '#email.ts'
