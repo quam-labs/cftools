@@ -1,0 +1,16 @@
+{
+  "extends": [
+    "universe/node"
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/*-lock.json",
+    "**.wrangler/**",
+    "**.yarn/**"
+  ],
+  "rules": {
+    "no-return-assign": "off"
+  },
+  "root": true
+}

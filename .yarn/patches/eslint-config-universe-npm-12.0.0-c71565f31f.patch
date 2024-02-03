@@ -1,0 +1,13 @@
+diff --git a/shared/prettier.js b/shared/prettier.js
+index c09bdeb65e832d41517cd24c917471f927459b7a..f053ebf7976e3726d11f3c03fade2170903889a5 100644
+--- a/shared/prettier.js
++++ b/shared/prettier.js
+@@ -1,7 +1 @@
+-module.exports = {
+-  extends: ['prettier'],
+-  plugins: ['prettier'],
+-  rules: {
+-    'prettier/prettier': ['warn'],
+-  },
+-};
++module.exports = { extends: ['prettier'] }; // use only config-prettier (disable style rules) while removing plugin-prettier 

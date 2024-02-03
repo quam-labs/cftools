@@ -1,0 +1,119 @@
+import {
+  calculateJwkThumbprint,
+  exportJWK,
+  generateKeyPair,
+  type GenerateKeyPairOptions,
+  importJWK,
+  type JSONWebKeySet,
+  type JWK,
+  type KeyLike,
+} from 'jose-browser-runtime'
+
+import { KV } from '#kv.ts'
+
+type KeypairsKV = Record<'keypairs', {
+  Value: { privateKey: JWK; publicKey: JWK }
+  Metadata: { expiration: number }
+}>
+type IKeyPair = KeypairsKV['keypairs']['Value'] & KeypairsKV['keypairs']['Metadata']
+
+export class KeyPairs {
+  static defaultOpts = {
+    keyPairOpts: {} as GenerateKeyPairOptions,
+    /** @default `ES256` // ideally, 'EdDSA' but not in subtlecrypto */
+    keyPairAlg: 'ES256',
+    /** @default 2 */
+    rotationKeyCount: 2,
+    /** @default `15552000` // (6 months) */
+    rotationKeyTtlSec: 60 * 60 * 24 * 30 * 6,
+    /** @default `86400` // (24 hours) */
+    kvCacheTtlSec: 60 * 60 * 24,
+  }
+
+  constructor(
+    kvNamespace: KVNamespace,
+    private store = KV<KeypairsKV, 'keypairs'>(kvNamespace, 'keypairs'),
+    options?: Partial<typeof KeyPairs.defaultOpts>,
+    private config = Object.assign(KeyPairs.defaultOpts, options),
+  ) {}
+
+  private readStore = () =>
+    Promise.all(
+      [...Array(this.config.rotationKeyCount)]
+        .map((_, index) => this.store.get(index.toString(), this.config.kvCacheTtlSec)),
+    )
+
+  private getAllValidPairsSortedNewest = async (): Promise<IKeyPair[]> =>
+    (await this.readStore())
+      .map(({ value, metadata }) => ({ ...value, ...metadata }))
+      .filter((kp): kp is IKeyPair =>
+        typeof kp.publicKey === 'string'
+        && typeof kp.privateKey === 'string'
+        && typeof kp.expiration === 'number'
+      )
+      .sort((a, b) => a.expiration - b.expiration)
+
+  private createJwk = (key: KeyLike) =>
+    exportJWK(key)
+      .then(async (jwk) => ({
+        ...jwk,
+        kid: await calculateJwkThumbprint(jwk),
+        alg: this.config.keyPairAlg,
+      }))
+
+  private createKeypair = () =>
+    generateKeyPair(this.config.keyPairAlg, this.config.keyPairOpts)
+      .then(async ({ privateKey, publicKey }) => ({
+        publicKey: await this.createJwk(privateKey),
+        privateKey: await this.createJwk(publicKey),
+      }))
+
+  private createAndStoreMissingKeys = async (kpList: IKeyPair[]): Promise<IKeyPair[]> => {
+    while (kpList.length < this.config.rotationKeyCount) {
+      const index = kpList.length
+
+      const value = await this.createKeypair()
+
+      const previousExpiration = kpList[index - 1]?.expiration
+      const beginExpirationAfter = previousExpiration ?? Date.now()
+
+      const expiration = beginExpirationAfter + this.config.rotationKeyTtlSec
+      const metadata = { expiration }
+
+      await this.store.setWithOpts(index.toString(), value, { metadata, expiration })
+
+      kpList.unshift({ ...value, ...metadata } satisfies IKeyPair) // add to the beginning (newest first)
+    }
+    return kpList
+  }
+
+  private getKeysMemo?: { signingKey: JWK; publicKeys: JWK[] }
+  private getKeys = async () =>
+    this.getKeysMemo ??= await this
+      .getAllValidPairsSortedNewest()
+      .then(this.createAndStoreMissingKeys)
+      .then((keys) => ({
+        signingKey: keys[0]!.privateKey,
+        publicKeys: keys.map(({ publicKey }) => publicKey),
+      }))
+
+  private getJwksMemo?: JSONWebKeySet
+  getJwks = async (): Promise<JSONWebKeySet> =>
+    this.getJwksMemo ??= await this.getKeys()
+      .then(({ publicKeys }) => ({
+        keys: publicKeys.map((jwk) => ({
+          ...jwk,
+          key_ops: ['verify'],
+          use: 'sig',
+        })),
+      }))
+
+  private getSigningKeyMemo?: { privateKey: KeyLike | Uint8Array }
+  getSigningKey = async (): Promise<{ privateKey: KeyLike | Uint8Array }> =>
+    this.getSigningKeyMemo ??= await this.getKeys()
+      .then(async ({ signingKey }) => ({
+        privateKey: await importJWK(signingKey),
+        alg: signingKey.alg,
+        kid: signingKey.kid,
+      }))
+}
