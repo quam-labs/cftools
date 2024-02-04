@@ -31,8 +31,8 @@ type Options = {
 }
 
 export class EmailChallenge {
-  email: EmailTypes.EmailAddress
-  username?: string
+  private email: EmailTypes.EmailAddress
+  private username?: string
 
   static defaultOpts = {
     ttlMinutes: 15,
