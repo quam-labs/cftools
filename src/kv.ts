@@ -38,6 +38,8 @@ export const KV = <T extends KVTypeMap>(kv: KVNamespace) => <K extends Extract<k
     list: (limit = 1000, cursor?: string) => {
       return kv.list<Partial<Metadata>>({ prefix: `${prefix}:`, limit, cursor })
     },
+
+    prefix,
   }
 }
 
