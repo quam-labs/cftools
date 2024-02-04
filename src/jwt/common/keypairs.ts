@@ -49,8 +49,8 @@ export class KeyPairs {
     (await this.readStore())
       .map(({ value, metadata }) => ({ ...value, ...metadata }))
       .filter((kp): kp is IKeyPair =>
-        typeof kp.publicKey === 'string'
-        && typeof kp.privateKey === 'string'
+        typeof kp.publicKey === 'object'
+        && typeof kp.privateKey === 'object'
         && typeof kp.expiration === 'number'
       )
       .sort((a, b) => a.expiration - b.expiration)
