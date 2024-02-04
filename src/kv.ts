@@ -13,8 +13,8 @@ export const KV = <T extends KVTypeMap>(kv: KVNamespace) => <K extends Extract<k
     /** @template ReturnPartial by default, wraps the result in `Partial` ; use `get<false>(…)` to disable this behaviour */
     get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number) => {
       // allows to expect accurate return type
-      type ReturnValue = Jsonify<ReturnPartial extends true ? Partial<Value> : Value>
-      type ReturnMetadata = Jsonify<ReturnPartial extends true ? Partial<Metadata> : Metadata>
+      type ReturnValue = ReturnPartial extends true ? Partial<Jsonify<Value>> : Jsonify<Value>
+      type ReturnMetadata = ReturnPartial extends true ? Partial<Jsonify<Metadata>> : Jsonify<Metadata>
 
       return kv.getWithMetadata<ReturnValue, ReturnMetadata>(name(key), { type: 'json', cacheTtl })
     },
@@ -43,4 +43,11 @@ export const KV = <T extends KVTypeMap>(kv: KVNamespace) => <K extends Extract<k
   }
 }
 
-export type KVMethods = ReturnType<ReturnType<typeof KV>>
+function kvMethods<T extends KVTypeMap, K extends Extract<keyof T, string>>() {
+  return KV<T>({} as KVNamespace)({} as K)
+}
+
+export type KVMethods<
+  T extends KVTypeMap = any,
+  K extends Extract<keyof T, string> = any,
+> = ReturnType<typeof kvMethods<T, K>>
