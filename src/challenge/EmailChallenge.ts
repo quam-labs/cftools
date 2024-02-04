@@ -74,7 +74,7 @@ export class EmailChallenge {
       preheader: t.expiresInMinutes(ttlMinutes),
     })
 
-    new Email(dkim).From(from).To(to).Subject(subject).HtmlContent(content).Send({ mock })
+    return new Email(dkim).From(from).To(to).Subject(subject).HtmlContent(content).Send({ mock })
   }
 
   #saveChallenge = async (expectedCode: string) => {
