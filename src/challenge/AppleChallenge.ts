@@ -34,6 +34,8 @@ export class AppleChallenge {
   }
 }
 
+export type AppleChallengeResult = Awaited<ReturnType<(typeof AppleChallenge)['verify']>>
+
 type ParsedIdentityToken = Merge<JWTPayload, {
   /** @example "https://appleid.apple.com" */
   iss: string
