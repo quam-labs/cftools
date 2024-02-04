@@ -124,9 +124,9 @@ export class EmailChallenge {
 
   for = (contact: EmailTypes.EmailAddress | EmailTypes.Contact) => {
     if (typeof contact === 'string') {
-      this.email = contact
+      this.email = contact.toLowerCase() as EmailTypes.EmailAddress
     } else {
-      this.email = contact.email
+      this.email = contact.email.toLowerCase() as EmailTypes.EmailAddress
       this.username = contact.name
     }
     return {
