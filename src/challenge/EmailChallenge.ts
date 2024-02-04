@@ -5,12 +5,15 @@ import { codeEmailBody, footerLink } from './utils/codeEmailBody'
 import { Email, type EmailTypes } from '#email.ts'
 import { KV } from '#kv.ts'
 
-type ChallengesKV = Record<'email_challenge', {
+type ChallengesKV = Record<string, {
   value: { expectedCode: string }
   metadata: EmptyObject
 }>
 
 type Options = {
+  /** This ensures that challenges for different actions don't interfere with each other
+   * @example `login`, `reset_password`, `confirm_deletion`, `…` */
+  actionKey: string
   ttlMinutes: number
 
   kvNamespace: KVNamespace
@@ -38,7 +41,7 @@ export class EmailChallenge {
   constructor(
     options: SetOptional<Options, keyof typeof EmailChallenge.defaultOpts>,
     /** @ignore */
-    private store = KV<ChallengesKV>(options.kvNamespace)('email_challenge'),
+    private store = KV<ChallengesKV>(options.kvNamespace)(`${options.actionKey}_email_challenge`),
     /** @ignore */
     private config = Object.assign(EmailChallenge.defaultOpts, options),
   ) {}
