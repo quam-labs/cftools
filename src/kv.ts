@@ -1,26 +1,22 @@
 import type { Jsonify } from 'type-fest'
 
-type INamespace<T> = {
-  [key in keyof T]: {
-    Value: object
-    Metadata: object
-  }
-}
+type KVTypeMap = Record<string, { value: object; metadata: object }>
 
-export const KV = <I extends INamespace<I>, J extends keyof I>(kv: KVNamespace, cat: Lowercase<J & string>) => {
-  type Value = I[J]['Value']
-  type Metadata = I[J]['Metadata']
+export const KV = <T extends KVTypeMap>(kv: KVNamespace) => <K extends Extract<keyof T, string>>(prefix: K) => {
+  type Value = T[K]['value']
+  type Metadata = T[K]['metadata']
 
   // in case prefix is already passed, do not add it again
-  const name = (key: string) => (key.startsWith(`${cat}:`) ? key : `${cat}:${key}`)
+  const name = (key: string) => (key.startsWith(`${prefix}:`) ? key : `${prefix}:${key}`)
 
   return {
-    get: <T = false>(key: string, cacheTtl?: number) => {
+    /** @template ReturnPartial by default, wraps the result in `Partial` ; use `get<false>(…)` to disable this behaviour */
+    get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number) => {
       // allows to expect accurate return type
-      type RV = T extends true ? Value : Partial<Value>
-      type RM = T extends true ? Metadata : Partial<Metadata>
+      type ReturnValue = Jsonify<ReturnPartial extends true ? Partial<Value> : Value>
+      type ReturnMetadata = Jsonify<ReturnPartial extends true ? Partial<Metadata> : Metadata>
 
-      return kv.getWithMetadata<Jsonify<RV>, Jsonify<RM>>(name(key), { type: 'json', cacheTtl })
+      return kv.getWithMetadata<ReturnValue, ReturnMetadata>(name(key), { type: 'json', cacheTtl })
     },
 
     set: (key: string, value: Value, metadata?: Metadata | Jsonify<Metadata>) => {
@@ -40,10 +36,9 @@ export const KV = <I extends INamespace<I>, J extends keyof I>(kv: KVNamespace, 
     },
 
     list: (limit = 1000, cursor?: string) => {
-      return kv.list<Partial<Metadata>>({ prefix: `${cat}:`, limit, cursor })
+      return kv.list<Partial<Metadata>>({ prefix: `${prefix}:`, limit, cursor })
     },
-    prefix: cat,
   }
 }
 
-export type KVType<I extends INamespace<I> = any, J extends keyof I = any> = ReturnType<typeof KV<I, J>>
+export type KVMethods = ReturnType<ReturnType<typeof KV>>

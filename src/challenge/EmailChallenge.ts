@@ -6,8 +6,8 @@ import { Email, type EmailTypes } from '#email.ts'
 import { KV } from '#kv.ts'
 
 type ChallengesKV = Record<'email_challenge', {
-  Value: { expectedCode: string }
-  Metadata: EmptyObject
+  value: { expectedCode: string }
+  metadata: EmptyObject
 }>
 
 type Options = {
@@ -38,7 +38,7 @@ export class EmailChallenge {
   constructor(
     options: SetOptional<Options, keyof typeof EmailChallenge.defaultOpts>,
     /** @ignore */
-    private store = KV<ChallengesKV, 'email_challenge'>(options.kvNamespace, 'email_challenge'),
+    private store = KV<ChallengesKV>(options.kvNamespace)('email_challenge'),
     /** @ignore */
     private config = Object.assign(EmailChallenge.defaultOpts, options),
   ) {}

@@ -12,10 +12,10 @@ import {
 import { KV } from '#kv.ts'
 
 type KeypairsKV = Record<'keypairs', {
-  Value: { privateKey: JWK; publicKey: JWK }
-  Metadata: { expiration: number }
+  value: { privateKey: JWK; publicKey: JWK }
+  metadata: { expiration: number }
 }>
-type IKeyPair = KeypairsKV['keypairs']['Value'] & KeypairsKV['keypairs']['Metadata']
+type IKeyPair = KeypairsKV['keypairs']['value'] & KeypairsKV['keypairs']['metadata']
 
 export class KeyPairs {
   static defaultOpts = {
@@ -34,7 +34,7 @@ export class KeyPairs {
     kvNamespace: KVNamespace,
     options?: Partial<typeof KeyPairs.defaultOpts>,
     /** @ignore */
-    private store = KV<KeypairsKV, 'keypairs'>(kvNamespace, 'keypairs'),
+    private store = KV<KeypairsKV>(kvNamespace)('keypairs'),
     /** @ignore */
     private config = Object.assign(KeyPairs.defaultOpts, options),
   ) {}
