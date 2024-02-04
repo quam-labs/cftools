@@ -10,7 +10,7 @@ type ChallengesKV = Record<string, {
   metadata: EmptyObject
 }>
 
-type Options = {
+export type EmailChallengeOptions = {
   /** This ensures that challenges for different actions don't interfere with each other
    * @example `login`, `reset_password`, `confirm_deletion`, `…` */
   actionKey: string
@@ -36,10 +36,10 @@ export class EmailChallenge {
 
   static defaultOpts = {
     ttlMinutes: 15,
-  } satisfies Partial<Options>
+  } satisfies Partial<EmailChallengeOptions>
 
   constructor(
-    options: SetOptional<Options, keyof typeof EmailChallenge.defaultOpts>,
+    options: SetOptional<EmailChallengeOptions, keyof typeof EmailChallenge.defaultOpts>,
     /** @ignore */
     private store = KV<ChallengesKV>(options.kvNamespace)(`${options.actionKey}_email_challenge`),
     /** @ignore */
@@ -135,3 +135,5 @@ export class EmailChallenge {
     }
   }
 }
+
+export type { EmailTypes }
