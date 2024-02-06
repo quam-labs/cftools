@@ -1,6 +1,6 @@
 import { type JWTPayload, type KeyLike, SignJWT } from 'jose-browser-runtime'
 
-export async function getSignedToken(
+export async function signToken(
   { privateKey, alg, kid }: { privateKey: KeyLike | Uint8Array; alg: string; kid: string },
   options: {
     subject: string
