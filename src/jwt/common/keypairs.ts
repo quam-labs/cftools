@@ -5,12 +5,14 @@ import {
   type GenerateKeyPairOptions,
   importJWK,
   type JSONWebKeySet,
-  type JWK,
+  type JWK as BaseJWK,
   type KeyLike,
 } from 'jose-browser-runtime'
+import type { AsyncReturnType, SetRequired } from 'type-fest'
 
 import { KV } from '#kv.ts'
 
+type JWK = SetRequired<BaseJWK, 'kid' | 'alg'>
 type KeypairsKV = Record<'keypairs', {
   value: { privateKey: JWK; publicKey: JWK }
   metadata: { expiration: number }
@@ -89,8 +91,7 @@ export class KeyPairs {
     return kpList
   }
 
-  private getKeysMemo?: { signingKey: JWK; publicKeys: JWK[] }
-  private getKeys = async () =>
+  private getKeys = async (): Promise<{ signingKey: JWK; publicKeys: JWK[] }> =>
     this.getKeysMemo ??= await this
       .getAllValidPairsSortedNewest()
       .then(this.createAndStoreMissingKeys)
@@ -98,10 +99,11 @@ export class KeyPairs {
         signingKey: keys[0]!.privateKey,
         publicKeys: keys.map(({ publicKey }) => publicKey),
       }))
+  private getKeysMemo?: AsyncReturnType<typeof this.getKeys>
 
-  private getJwksMemo?: JSONWebKeySet
   getJwks = async (): Promise<JSONWebKeySet> =>
-    this.getJwksMemo ??= await this.getKeys()
+    this.getJwksMemo ??= await this
+      .getKeys()
       .then(({ publicKeys }) => ({
         keys: publicKeys.map((jwk) => ({
           ...jwk,
@@ -109,13 +111,15 @@ export class KeyPairs {
           use: 'sig',
         })),
       }))
+  private getJwksMemo?: AsyncReturnType<typeof this.getJwks>
 
-  private getSigningKeyMemo?: { privateKey: KeyLike | Uint8Array }
-  getSigningKey = async (): Promise<{ privateKey: KeyLike | Uint8Array }> =>
-    this.getSigningKeyMemo ??= await this.getKeys()
+  getSigningKey = async (): Promise<{ privateKey: KeyLike | Uint8Array; alg: string; kid: string }> =>
+    this.getSigningKeyMemo ??= await this
+      .getKeys()
       .then(async ({ signingKey }) => ({
         privateKey: await importJWK(signingKey),
         alg: signingKey.alg,
         kid: signingKey.kid,
       }))
+  private getSigningKeyMemo?: AsyncReturnType<typeof this.getSigningKey>
 }
