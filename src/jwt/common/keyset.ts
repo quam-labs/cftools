@@ -100,8 +100,8 @@ export class Keyset {
   private createKeypair = () =>
     generateKeyPair(this.config.keyPairAlg, this.config.keyPairOpts)
       .then(async ({ privateKey, publicKey }) => ({
-        publicKey: await this.createJwk(privateKey),
-        privateKey: await this.createJwk(publicKey),
+        privateKey: await this.createJwk(privateKey),
+        publicKey: await this.createJwk(publicKey),
       }))
 
   private createAndStoreMissingKeys = async (kpList: IKeyPair[]): Promise<IKeyPair[]> => {
