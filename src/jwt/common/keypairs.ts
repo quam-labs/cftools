@@ -21,7 +21,7 @@ type IKeyPair = KeypairsKV['keypairs']['value'] & KeypairsKV['keypairs']['metada
 
 export class KeyPairs {
   static defaultOpts = {
-    keyPairOpts: {} as GenerateKeyPairOptions,
+    keyPairOpts: { extractable: true } as GenerateKeyPairOptions,
     /** @default `ES256` // ideally, 'EdDSA' but not in subtlecrypto */
     keyPairAlg: 'ES256',
     /** @default 2 */
