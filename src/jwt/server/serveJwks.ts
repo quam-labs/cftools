@@ -1,4 +1,4 @@
-import type { KeyPairs } from '#jwt/common/keypairs.ts'
+import type { Keyset } from '#jwt/common/keyset.ts'
 
 const defaultOpts = {
   /** @default `86400` // (24 hours) */
@@ -6,11 +6,11 @@ const defaultOpts = {
 }
 
 export async function serveJwks(
-  keypairs: KeyPairs,
+  keyset: Keyset,
   options?: Partial<typeof defaultOpts>,
 ): Promise<Response> {
   const { maxAge } = Object.assign(defaultOpts, options)
-  const jwks = await keypairs.getJwks()
+  const jwks = await keyset.getJwks()
   return new Response(
     JSON.stringify(jwks, null, 2),
     {

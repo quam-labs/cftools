@@ -8,52 +8,65 @@ import {
   type JWK as BaseJWK,
   type KeyLike,
 } from 'jose-browser-runtime'
+import merge from 'lodash-es/merge'
 import type { AsyncReturnType, SetRequired } from 'type-fest'
 
 import { KV } from '#kv.ts'
 
 type JWK = SetRequired<BaseJWK, 'kid' | 'alg'>
-type KeypairsKV = Record<'keypairs', {
+type KeysetsKV = Record<string, {
   value: { privateKey: JWK; publicKey: JWK }
   metadata: { expiration: number }
 }>
-type IKeyPair = KeypairsKV['keypairs']['value'] & KeypairsKV['keypairs']['metadata']
+type IKeyPair = KeysetsKV[string]['value'] & KeysetsKV[string]['metadata']
 
-export class KeyPairs {
-  static defaultOpts = {
-    /**
-     * How long is a key used for signing before it's rotated
-     * @default 15552000 // 6 months
-     */
-    signingLifetimeSec: 60 * 60 * 24 * 30 * 6,
-    /**
-     * For how many rotations can a key be used for verification
-     * @default 2 // recommended minimum
-     */
-    verifyingLifetimeFactor: 2,
-    /**
-     * @default 'ES256' // ideally, 'EdDSA' but not available in SubtleCrypto
-     */
-    keyPairAlg: 'ES256',
-    /**
-     * @default extractable: true // required
-     */
-    keyPairOpts: {
-      extractable: true,
-    } as GenerateKeyPairOptions,
-    /**
-     * @default 86400 // 24 hours
-     */
-    kvCacheTtlSec: 60 * 60 * 24,
+export class KeysetConfig {
+  /**
+   * You can have multiple keysets for different purposes (access, refresh, etc.)\
+   * Ideal for security, and to always ensure key lifetimes are reasonably higher than token lifetimes
+   *
+   * NOTE: Make sure to reuse the same KeysetConfig to avoid conflicting options, name collisions, etc.\
+   * Even better, reusing the same Keyset instances allows for memoization
+   */
+  keysetName = 'default'
+  /**
+   * How long is a key used for signing before it's rotated
+   * @default 15552000 // 6 months
+   */
+  signingLifetimeSec = 60 * 60 * 24 * 30 * 6
+  /**
+   * For how many rotations can a key be used for verification
+   * @default 2 // recommended minimum
+   */
+  verifyingLifetimeFactor = 2
+  /**
+   * @default 'ES256' // ideally, 'EdDSA' but not available in SubtleCrypto
+   */
+  keyPairAlg = 'ES256'
+  /**
+   * @default extractable: true // required
+   */
+  keyPairOpts: GenerateKeyPairOptions = {
+    extractable: true,
   }
+  /**
+   * @default 86400 // 24 hours
+   */
+  kvCacheTtlSec = 60 * 60 * 24
 
+  constructor(config: SetRequired<Partial<KeysetConfig>, 'keysetName'>) {
+    return config instanceof KeysetConfig ? config : merge(this, config)
+  }
+}
+
+export class Keyset {
   constructor(
     kvNamespace: KVNamespace,
-    options?: Partial<typeof KeyPairs.defaultOpts>,
+    configInput: ConstructorParameters<typeof KeysetConfig>[0],
     /** @ignore */
-    private store = KV<KeypairsKV>(kvNamespace)('keypairs'),
+    private config = new KeysetConfig(configInput),
     /** @ignore */
-    private config = Object.assign(KeyPairs.defaultOpts, options),
+    private store = KV<KeysetsKV>(kvNamespace)(`${config.keysetName}_keyset`),
   ) {}
 
   private readStore = () =>

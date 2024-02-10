@@ -459,10 +459,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cloudflare/workers-types@npm:^4.20240129.0":
-  version: 4.20240129.0
-  resolution: "@cloudflare/workers-types@npm:4.20240129.0"
-  checksum: 10c0/9d702f8c53c04d952ace255b438dfd098369f46efc063de8c0d937eac95e22b103941262e59dcdf6d524394ae797af5c94e972ff47cbd03bc30f408656a640cf
+"@cloudflare/workers-types@npm:^4.20240208.0":
+  version: 4.20240208.0
+  resolution: "@cloudflare/workers-types@npm:4.20240208.0"
+  checksum: 10c0/0655f9cfa008461dc126baee59530607b19813c90b325f25ff10366b9b5734c19e1e8a7aa38deb5ae337ae50a44d7a25dca07c877d5a86157464284c36316b1d
   languageName: node
   linkType: hard
 
@@ -1255,6 +1255,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/lodash-es@npm:^4.17.12":
+  version: 4.17.12
+  resolution: "@types/lodash-es@npm:4.17.12"
+  dependencies:
+    "@types/lodash": "npm:*"
+  checksum: 10c0/5d12d2cede07f07ab067541371ed1b838a33edb3c35cb81b73284e93c6fd0c4bbeaefee984e69294bffb53f62d7272c5d679fdba8e595ff71e11d00f2601dde0
+  languageName: node
+  linkType: hard
+
+"@types/lodash@npm:*":
+  version: 4.14.202
+  resolution: "@types/lodash@npm:4.14.202"
+  checksum: 10c0/6064d43c8f454170841bd67c8266cc9069d9e570a72ca63f06bceb484cb4a3ee60c9c1f305c1b9e3a87826049fd41124b8ef265c4dd08b00f6766609c7fe9973
+  languageName: node
+  linkType: hard
+
 "@types/node-forge@npm:^1.3.0":
   version: 1.3.11
   resolution: "@types/node-forge@npm:1.3.11"
@@ -1934,16 +1950,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "cftools@workspace:."
   dependencies:
-    "@cloudflare/workers-types": "npm:^4.20240129.0"
+    "@cloudflare/workers-types": "npm:^4.20240208.0"
+    "@types/lodash-es": "npm:^4.17.12"
     eslint: "npm:^8.56.0"
     eslint-config-universe: "npm:^12.0.0"
     jest: "npm:^29.7.0"
     jose-browser-runtime: "npm:^5.2.1"
+    lodash-es: "npm:^4.17.21"
     toucan-js: "npm:^3.3.1"
     ts-jest: "npm:^29.1.2"
     type-fest: "npm:^4.10.2"
     typescript: "npm:^5.3.3"
-    wrangler: "npm:^3.26.0"
+    wrangler: "npm:^3.27.0"
   languageName: unknown
   linkType: soft
 
@@ -4464,6 +4482,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lodash-es@npm:^4.17.21":
+  version: 4.17.21
+  resolution: "lodash-es@npm:4.17.21"
+  checksum: 10c0/fb407355f7e6cd523a9383e76e6b455321f0f153a6c9625e21a8827d10c54c2a2341bd2ae8d034358b60e07325e1330c14c224ff582d04612a46a4f0479ff2f2
+  languageName: node
+  linkType: hard
+
 "lodash.memoize@npm:4.x":
   version: 4.1.2
   resolution: "lodash.memoize@npm:4.1.2"
@@ -4607,9 +4632,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"miniflare@npm:3.20240129.0":
-  version: 3.20240129.0
-  resolution: "miniflare@npm:3.20240129.0"
+"miniflare@npm:3.20240129.1":
+  version: 3.20240129.1
+  resolution: "miniflare@npm:3.20240129.1"
   dependencies:
     "@cspotcode/source-map-support": "npm:0.8.1"
     acorn: "npm:^8.8.0"
@@ -4625,7 +4650,7 @@ __metadata:
     zod: "npm:^3.20.6"
   bin:
     miniflare: bootstrap.js
-  checksum: 10c0/d787324c6d32d1e7fc070a111f48a3523127ccc185d3e2372631e97d6aac654da4004deaa94c83908ebf806d51bf2f56a5fe692dd055d9378ac59bd83a58ef74
+  checksum: 10c0/509cb9dfc160133ba856e880aa9ec445bba6886367d201f0886cc6e13a6435658e39a2e3bcfecfa9cd2eb1579fcfba3f909628f3b0a1858f8860b9df518a2454
   languageName: node
   linkType: hard
 
@@ -6268,9 +6293,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"wrangler@npm:^3.26.0":
-  version: 3.26.0
-  resolution: "wrangler@npm:3.26.0"
+"wrangler@npm:^3.27.0":
+  version: 3.28.1
+  resolution: "wrangler@npm:3.28.1"
   dependencies:
     "@cloudflare/kv-asset-handler": "npm:^0.2.0"
     "@esbuild-plugins/node-globals-polyfill": "npm:^0.2.3"
@@ -6279,7 +6304,7 @@ __metadata:
     chokidar: "npm:^3.5.3"
     esbuild: "npm:0.17.19"
     fsevents: "npm:~2.3.2"
-    miniflare: "npm:3.20240129.0"
+    miniflare: "npm:3.20240129.1"
     nanoid: "npm:^3.3.3"
     path-to-regexp: "npm:^6.2.0"
     resolve: "npm:^1.22.8"
@@ -6287,13 +6312,18 @@ __metadata:
     selfsigned: "npm:^2.0.1"
     source-map: "npm:0.6.1"
     xxhash-wasm: "npm:^1.0.1"
+  peerDependencies:
+    "@cloudflare/workers-types": ^4.20230914.0
   dependenciesMeta:
     fsevents:
+      optional: true
+  peerDependenciesMeta:
+    "@cloudflare/workers-types":
       optional: true
   bin:
     wrangler: bin/wrangler.js
     wrangler2: bin/wrangler.js
-  checksum: 10c0/3d51b312653f58b465341efa87c6a5bd02f1ca4f3d130c51962d4d76c334689fd5dedffe0331618d7dff9eac348111e7dd1db23e9e5c4a7476db0a8964d0a2b4
+  checksum: 10c0/357503f1a443cf02177b3d4c66bb188b43bbb9b3b1468a05be0e4fe388392a4ef03d2ead1dd5e935fee5d9452a37fd95ded0b80eb5b103fdb068192978e1ce80
   languageName: node
   linkType: hard
 
