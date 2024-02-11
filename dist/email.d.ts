@@ -50,4 +50,4 @@ export declare class Email {
     private Content;
     private Send;
 }
-export type * as EmailTypes from '#email.ts';
+export type * as EmailTypes from './email';

@@ -20,6 +20,7 @@
     "strictPropertyInitialization": false,
     /* emission */
     "declaration": true,
+    "emitDeclarationOnly": true,
     "preserveConstEnums": true,
     "outDir": "./dist",
     "target": "ES2022",

@@ -70,4 +70,4 @@ export class Email {
   #set = <T extends keyof this>(target: T, value: this[T]) => this[target] = Object.assign({}, this[target], value)
 }
 
-export type * as EmailTypes from '#email.ts'
+export type * as EmailTypes from './email'

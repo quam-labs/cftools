@@ -11,7 +11,7 @@ import {
 import merge from 'lodash-es/merge'
 import type { AsyncReturnType, SetRequired } from 'type-fest'
 
-import { KV } from '#kv.ts'
+import { KV } from '../../kv'
 
 type JWK = SetRequired<BaseJWK, 'kid' | 'alg'>
 type KeysetsKV = Record<string, {

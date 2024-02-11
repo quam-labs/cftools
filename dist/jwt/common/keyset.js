@@ -1,115 +1,111 @@
-import { calculateJwkThumbprint, exportJWK, generateKeyPair, importJWK, } from 'jose-browser-runtime';
-import merge from 'lodash-es/merge';
-import { KV } from '#kv.ts';
-export class KeysetConfig {
-    /**
-     * You can have multiple keysets for different purposes (access, refresh, etc.)\
-     * Ideal for security, and to always ensure key lifetimes are reasonably higher than token lifetimes
-     *
-     * NOTE: Make sure to reuse the same KeysetConfig to avoid conflicting options, name collisions, etc.\
-     * Even better, reusing the same Keyset instances allows for memoization
-     */
-    keysetName = 'default';
-    /**
-     * How long is a key used for signing before it's rotated
-     * @default 15552000 // 6 months
-     */
-    signingLifetimeSec = 60 * 60 * 24 * 30 * 6;
-    /**
-     * For how many rotations can a key be used for verification
-     * @default 2 // recommended minimum
-     */
-    verifyingLifetimeFactor = 2;
-    /**
-     * @default 'ES256' // ideally, 'EdDSA' but not available in SubtleCrypto
-     */
-    keyPairAlg = 'ES256';
-    /**
-     * @default extractable: true // required
-     */
-    keyPairOpts = {
-        extractable: true,
-    };
-    /**
-     * @default 86400 // 24 hours
-     */
-    kvCacheTtlSec = 60 * 60 * 24;
-    constructor(config) {
-        return config instanceof KeysetConfig ? config : merge(this, config);
-    }
+import {
+  calculateJwkThumbprint,
+  exportJWK,
+  generateKeyPair,
+  importJWK
+} from "jose-browser-runtime";
+import merge from "lodash-es/merge";
+import { KV } from "../../kv";
+class KeysetConfig {
+  /**
+   * You can have multiple keysets for different purposes (access, refresh, etc.)\
+   * Ideal for security, and to always ensure key lifetimes are reasonably higher than token lifetimes
+   *
+   * NOTE: Make sure to reuse the same KeysetConfig to avoid conflicting options, name collisions, etc.\
+   * Even better, reusing the same Keyset instances allows for memoization
+   */
+  keysetName = "default";
+  /**
+   * How long is a key used for signing before it's rotated
+   * @default 15552000 // 6 months
+   */
+  signingLifetimeSec = 60 * 60 * 24 * 30 * 6;
+  /**
+   * For how many rotations can a key be used for verification
+   * @default 2 // recommended minimum
+   */
+  verifyingLifetimeFactor = 2;
+  /**
+   * @default 'ES256' // ideally, 'EdDSA' but not available in SubtleCrypto
+   */
+  keyPairAlg = "ES256";
+  /**
+   * @default extractable: true // required
+   */
+  keyPairOpts = {
+    extractable: true
+  };
+  /**
+   * @default 86400 // 24 hours
+   */
+  kvCacheTtlSec = 60 * 60 * 24;
+  constructor(config) {
+    return config instanceof KeysetConfig ? config : merge(this, config);
+  }
 }
-export class Keyset {
-    config;
-    store;
-    constructor(kvNamespace, configInput, 
-    /** @ignore */
-    config = new KeysetConfig(configInput), 
-    /** @ignore */
-    store = KV(kvNamespace)(`${config.keysetName}_keyset`)) {
-        this.config = config;
-        this.store = store;
+class Keyset {
+  constructor(kvNamespace, configInput, config = new KeysetConfig(configInput), store = KV(kvNamespace)(`${config.keysetName}_keyset`)) {
+    this.config = config;
+    this.store = store;
+  }
+  readStore = () => Promise.all(
+    [...Array(this.config.verifyingLifetimeFactor)].map(
+      (_, index) => this.store.get(
+        index.toString(),
+        // keypair index = kv key ('0', '1', '2', ...)
+        this.config.kvCacheTtlSec
+      )
+    )
+  );
+  getAllValidKeypairs = async () => (await this.readStore()).map(({ value, metadata }) => ({ ...value, ...metadata })).filter(
+    (kp) => typeof kp.publicKey === "object" && typeof kp.privateKey === "object" && typeof kp.expiration === "number"
+  );
+  createJwk = (key) => exportJWK(key).then(async (jwk) => ({
+    ...jwk,
+    kid: await calculateJwkThumbprint(jwk),
+    alg: this.config.keyPairAlg
+  }));
+  createKeypair = () => generateKeyPair(this.config.keyPairAlg, this.config.keyPairOpts).then(async ({ privateKey, publicKey }) => ({
+    privateKey: await this.createJwk(privateKey),
+    publicKey: await this.createJwk(publicKey)
+  }));
+  createAndStoreMissingKeys = async (kpList) => {
+    kpList.sort((a, b) => a.expiration - b.expiration);
+    while (kpList.length < this.config.verifyingLifetimeFactor) {
+      const index = kpList.length;
+      const previousKey = kpList.at(index - 1);
+      const beginExpirationAfter = previousKey?.expiration ?? Date.now() / 1e3;
+      const expiration = beginExpirationAfter + this.config.signingLifetimeSec;
+      const value = await this.createKeypair();
+      const metadata = { expiration };
+      await this.store.setWithOpts(index.toString(), value, { metadata, expiration });
+      kpList.unshift({ ...value, ...metadata });
     }
-    readStore = () => Promise.all([...Array(this.config.verifyingLifetimeFactor)] // verifyingLifetimeFactor = number of keys in store
-        .map((_, index) => this.store.get(index.toString(), // keypair index = kv key ('0', '1', '2', ...)
-    this.config.kvCacheTtlSec)));
-    getAllValidKeypairs = async () => (await this.readStore())
-        .map(({ value, metadata }) => ({ ...value, ...metadata }))
-        .filter((kp) => typeof kp.publicKey === 'object'
-        && typeof kp.privateKey === 'object'
-        && typeof kp.expiration === 'number');
-    createJwk = (key) => exportJWK(key)
-        .then(async (jwk) => ({
-        ...jwk,
-        kid: await calculateJwkThumbprint(jwk),
-        alg: this.config.keyPairAlg,
-    }));
-    createKeypair = () => generateKeyPair(this.config.keyPairAlg, this.config.keyPairOpts)
-        .then(async ({ privateKey, publicKey }) => ({
-        privateKey: await this.createJwk(privateKey),
-        publicKey: await this.createJwk(publicKey),
-    }));
-    createAndStoreMissingKeys = async (kpList) => {
-        kpList.sort((a, b) => a.expiration - b.expiration); // sort keys in chronological order of expiration
-        // verifyingLifetimeFactor = number of keys in store, so we create new keys until we have the right number in store
-        while (kpList.length < this.config.verifyingLifetimeFactor) {
-            const index = kpList.length; // start at the last existing key (also the last to expire)
-            const previousKey = kpList.at(index - 1);
-            // keys start their signing lifetime after the last signing key expires (or now if there's none)
-            const beginExpirationAfter = previousKey?.expiration ?? (Date.now() / 1000);
-            const expiration = beginExpirationAfter + this.config.signingLifetimeSec;
-            const value = await this.createKeypair();
-            const metadata = { expiration };
-            await this.store.setWithOpts(index.toString(), value, { metadata, expiration });
-            kpList.unshift({ ...value, ...metadata }); // add to the beginning (newest first)
-        }
-        return kpList;
-    };
-    getKeys = async () => this.getKeysMemo ??= await this
-        .getAllValidKeypairs()
-        .then(this.createAndStoreMissingKeys)
-        .then((keys) => ({
-        // the last key to expire is the one used for signing: at the end of its signing lifetime, it's replaced by a new key
-        signingKey: keys.reduce((a, b) => (a.expiration > b.expiration ? a : b)).privateKey,
-        // keys are kept it store for (n-1) more rotations after their signing lifetime (where n = verifyingLifetimeFactor)
-        publicKeys: keys.map(({ publicKey }) => publicKey),
-    }));
-    getKeysMemo;
-    getJwks = async () => this.getJwksMemo ??= await this
-        .getKeys()
-        .then(({ publicKeys }) => ({
-        keys: publicKeys.map((jwk) => ({
-            ...jwk,
-            key_ops: ['verify'],
-            use: 'sig',
-        })),
-    }));
-    getJwksMemo;
-    getSigningKey = async () => this.getSigningKeyMemo ??= await this
-        .getKeys()
-        .then(async ({ signingKey }) => ({
-        privateKey: await importJWK(signingKey),
-        alg: signingKey.alg,
-        kid: signingKey.kid,
-    }));
-    getSigningKeyMemo;
+    return kpList;
+  };
+  getKeys = async () => this.getKeysMemo ??= await this.getAllValidKeypairs().then(this.createAndStoreMissingKeys).then((keys) => ({
+    // the last key to expire is the one used for signing: at the end of its signing lifetime, it's replaced by a new key
+    signingKey: keys.reduce((a, b) => a.expiration > b.expiration ? a : b).privateKey,
+    // keys are kept it store for (n-1) more rotations after their signing lifetime (where n = verifyingLifetimeFactor)
+    publicKeys: keys.map(({ publicKey }) => publicKey)
+  }));
+  getKeysMemo;
+  getJwks = async () => this.getJwksMemo ??= await this.getKeys().then(({ publicKeys }) => ({
+    keys: publicKeys.map((jwk) => ({
+      ...jwk,
+      key_ops: ["verify"],
+      use: "sig"
+    }))
+  }));
+  getJwksMemo;
+  getSigningKey = async () => this.getSigningKeyMemo ??= await this.getKeys().then(async ({ signingKey }) => ({
+    privateKey: await importJWK(signingKey),
+    alg: signingKey.alg,
+    kid: signingKey.kid
+  }));
+  getSigningKeyMemo;
 }
+export {
+  Keyset,
+  KeysetConfig
+};

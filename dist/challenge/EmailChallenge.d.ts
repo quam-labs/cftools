@@ -1,7 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 import type { EmptyObject, SetOptional } from 'type-fest';
 import { footerLink } from './utils/codeEmailBody';
-import { type EmailTypes } from '#email.ts';
+import { type EmailTypes } from '../email';
 export type EmailChallengeOptions = {
     /** This ensures that challenges for different actions don't interfere with each other
      * @example `login`, `reset_password`, `confirm_deletion`, `…` */

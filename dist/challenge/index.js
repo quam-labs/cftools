@@ -1,2 +1,2 @@
-export * from './AppleChallenge';
-export * from './EmailChallenge';
+export * from "./AppleChallenge";
+export * from "./EmailChallenge";

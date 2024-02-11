@@ -1,5 +1,5 @@
-export const footerLink = (p) => `<a href="${p.href}" style="text-decoration: underline; color: #999999; font-size: 12px; text-align: center;">${p.text}</a>`;
-export const codeEmailBody = (p) => `
+const footerLink = (p) => `<a href="${p.href}" style="text-decoration: underline; color: #999999; font-size: 12px; text-align: center;">${p.text}</a>`;
+const codeEmailBody = (p) => `
 <!doctype html>
 <html>
   <head>
@@ -147,3 +147,7 @@ table.body .article {
   </body>
 </html>
 `;
+export {
+  codeEmailBody,
+  footerLink
+};

@@ -304,9 +304,7 @@ export declare class Keyset {
             } | import("type-fest/source/jsonify").JsonifyObject<{
                 expiration: number;
             }> | undefined;
-        }) => Promise<void>; /**
-         * @default extractable: true // required
-         */
+        }) => Promise<void>;
         delete: (key: string) => Promise<void>;
         list: (limit?: number, cursor?: string | undefined) => Promise<KVNamespaceListResult<Partial<{
             expiration: number;

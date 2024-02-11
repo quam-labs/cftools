@@ -1,4 +1,4 @@
-import type { Keyset } from '#jwt/common/keyset.ts'
+import type { Keyset } from '../../jwt/common/keyset'
 
 const defaultOpts = {
   /** @default `86400` // (24 hours) */

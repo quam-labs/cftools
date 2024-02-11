@@ -1,9 +1,8 @@
 import type { EmptyObject, SetOptional } from 'type-fest'
 
 import { codeEmailBody, footerLink } from './utils/codeEmailBody'
-
-import { Email, type EmailTypes } from '#email.ts'
-import { KV } from '#kv.ts'
+import { Email, type EmailTypes } from '../email'
+import { KV } from '../kv'
 
 type ChallengesKV = Record<string, {
   value: { expectedCode: string }
