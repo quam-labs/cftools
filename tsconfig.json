@@ -25,7 +25,7 @@
     "outDir": "./dist",
     "target": "ES2022",
     /* types */
-    "types": ["jest", "@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types"]
   },
   "include": ["src/**/*"],
   "exclude": ["**/node_modules", "**/dist", "**/__mocks__", "**/__tests__"]
