@@ -1,8 +1,11 @@
 {
   "name": "cftools",
   "version": "0.7.3",
-  "description": "",
+  "author": "quam-labs",
   "type": "module",
+  "scripts": {
+    "build": "rm -r dist/ && tsc --build && esbuild $(find src -name *.ts) --format=esm --target=es2022 --outdir=dist"
+  },
   "exports": {
     "./challenge": {
       "import": "./dist/challenge/index.js",
@@ -28,23 +31,6 @@
   "files": [
     "dist"
   ],
-  "scripts": {
-    "build": "rm -r dist/ && tsc --build && esbuild $(find src -name *.ts) --format=esm --target=es2022 --outdir=dist"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/quam-labs/cftools.git"
-  },
-  "keywords": [
-    "cloudflare",
-    "cloudflare-workers"
-  ],
-  "author": "quam-labs",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/quam-labs/cftools/issues"
-  },
-  "homepage": "https://github.com/quam-labs/cftools#readme",
   "dependencies": {
     "jose-browser-runtime": "^5.2.4",
     "lodash-es": "^4.17.21",
@@ -69,5 +55,6 @@
     "node": ">=20.11.x",
     "yarn": ">=4.0.x"
   },
-  "packageManager": "yarn@4.1.1+sha256.f3cc0eda8e5560e529c7147565b30faa43b4e472d90e8634d7134a37c7f59781"
+  "packageManager": "yarn@4.1.1+sha256.f3cc0eda8e5560e529c7147565b30faa43b4e472d90e8634d7134a37c7f59781",
+  "private": true
 }
