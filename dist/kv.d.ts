@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/workers-types" />
+/// <reference types="@cloudflare/workers-types/experimental" />
 import type { Jsonify } from 'type-fest';
 type KVTypeMap = Record<string, {
     value: object;

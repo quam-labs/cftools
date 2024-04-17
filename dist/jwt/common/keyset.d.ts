@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/workers-types" />
+/// <reference types="@cloudflare/workers-types/experimental" />
 import { type GenerateKeyPairOptions, type JSONWebKeySet, type KeyLike } from 'jose-browser-runtime';
 import type { SetRequired } from 'type-fest';
 export declare class KeysetConfig {

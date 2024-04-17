@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/workers-types" />
+/// <reference types="@cloudflare/workers-types/experimental" />
 import type { EmptyObject, SetOptional } from 'type-fest';
 import { footerLink } from './utils/codeEmailBody';
 import { type EmailTypes } from '../email';
