@@ -717,6 +717,8 @@ __metadata:
     toucan-js: "npm:^3.3.1"
     type-fest: "npm:^4.15.0"
     typescript: "npm:^5.4.5"
+  peerDependencies:
+    "@cloudflare/workers-types": "*"
   languageName: unknown
   linkType: soft
 

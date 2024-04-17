@@ -12,7 +12,7 @@
     "alwaysStrict": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
-    "lib": ["ES2022", "WebWorker"],
+    "lib": ["ES2022"],
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "strict": true,
@@ -25,7 +25,7 @@
     "outDir": "./dist",
     "target": "ES2022",
     /* types */
-    "types": ["@cloudflare/workers-types"]
+    "types": ["@cloudflare/workers-types/experimental"]
   },
   "include": ["src/**/*"],
   "exclude": ["**/node_modules", "**/dist", "**/__mocks__", "**/__tests__"]
