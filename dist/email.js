@@ -24,8 +24,7 @@ class Email {
     return { Send: this.Send };
   };
   Send = async ({ mock }) => {
-    if (mock)
-      return console.log(`dev: mocking a mailchannels http 202 response`);
+    if (mock) return console.log(`dev: mocking a mailchannels http 202 response`);
     const send_request = new Request("https://api.mailchannels.net/tx/v1/send", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -39,8 +38,7 @@ class Email {
       )
     });
     const { status, statusText, text } = await fetch(send_request);
-    if (status !== 202)
-      throw new Error(`Email API responded with ${status} ${statusText}, ${await text()}`);
+    if (status !== 202) throw new Error(`Email API responded with ${status} ${statusText}, ${await text()}`);
   };
   #set = (target, value) => this[target] = Object.assign({}, this[target], value);
 }

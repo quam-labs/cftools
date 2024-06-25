@@ -4,8 +4,7 @@ class Sentry {
   constructor() {
   }
   static initialize(request, env, context) {
-    if (Sentry.toucan)
-      return;
+    if (Sentry.toucan) return;
     Sentry.toucan = new Toucan({
       dsn: env.SENTRY_DSN,
       environment: env.WORKER_BASE_NAME,
@@ -27,14 +26,12 @@ class Sentry {
   }
   static captureMessage = (message, level) => {
     console.log("message:", message, "level:", level);
-    if (!Sentry.toucan)
-      console.error("Sentry not initialized");
+    if (!Sentry.toucan) console.error("Sentry not initialized");
     return Sentry.toucan?.captureMessage(message, level);
   };
   static captureException = (exception, hints) => {
     console.error(exception, hints);
-    if (!Sentry.toucan)
-      console.error("Sentry not initialized");
+    if (!Sentry.toucan) console.error("Sentry not initialized");
     return Sentry.toucan?.captureException(exception, hints);
   };
 }

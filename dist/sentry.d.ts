@@ -1,4 +1,3 @@
-/// <reference types="@cloudflare/workers-types/experimental" />
 import { Toucan } from 'toucan-js';
 export declare class Sentry {
     private static toucan;

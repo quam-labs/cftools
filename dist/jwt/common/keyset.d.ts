@@ -1,6 +1,6 @@
-/// <reference types="@cloudflare/workers-types/experimental" />
-import { type GenerateKeyPairOptions, type JSONWebKeySet, type KeyLike } from 'jose-browser-runtime';
+import { type GenerateKeyPairOptions, type JSONWebKeySet, type JWK as BaseJWK, type KeyLike } from 'jose-browser-runtime';
 import type { SetRequired } from 'type-fest';
+type JWK = SetRequired<BaseJWK, 'kid' | 'alg'>;
 export declare class KeysetConfig {
     /**
      * You can have multiple keysets for different purposes (access, refresh, etc.)\
@@ -44,260 +44,28 @@ export declare class Keyset {
     config?: KeysetConfig, 
     /** @ignore */
     store?: {
-        get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number | undefined) => Promise<KVNamespaceGetWithMetadataResult<ReturnPartial extends true ? Partial<import("type-fest/source/jsonify").JsonifyObject<{
-            privateKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
-            publicKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
+        get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number) => Promise<KVNamespaceGetWithMetadataResult<ReturnPartial extends true ? Partial<import("type-fest/source/jsonify").JsonifyObject<{
+            privateKey: JWK;
+            publicKey: JWK;
         }>> : import("type-fest/source/jsonify").JsonifyObject<{
-            privateKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
-            publicKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
+            privateKey: JWK;
+            publicKey: JWK;
         }>, ReturnPartial extends true ? Partial<import("type-fest/source/jsonify").JsonifyObject<{
             expiration: number;
         }>> : import("type-fest/source/jsonify").JsonifyObject<{
             expiration: number;
         }>>>;
         set: (key: string, value: {
-            privateKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
-            publicKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
+            privateKey: JWK;
+            publicKey: JWK;
         }, metadata?: {
             expiration: number;
         } | import("type-fest/source/jsonify").JsonifyObject<{
             expiration: number;
         }> | undefined) => Promise<void>;
         setWithOpts: (key: string, value: {
-            privateKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
-            publicKey: {
-                [x: string]: unknown;
-                crv?: string | undefined;
-                d?: string | undefined;
-                dp?: string | undefined;
-                dq?: string | undefined;
-                e?: string | undefined;
-                ext?: boolean | undefined;
-                k?: string | undefined;
-                key_ops?: string[] | undefined;
-                kty?: string | undefined;
-                n?: string | undefined;
-                oth?: {
-                    d?: string | undefined;
-                    r?: string | undefined;
-                    t?: string | undefined;
-                }[] | undefined;
-                p?: string | undefined;
-                q?: string | undefined;
-                qi?: string | undefined;
-                use?: string | undefined;
-                x?: string | undefined;
-                y?: string | undefined;
-                x5c?: string[] | undefined;
-                x5t?: string | undefined;
-                'x5t#S256'?: string | undefined;
-                x5u?: string | undefined;
-                kid: string;
-                alg: string;
-            };
+            privateKey: JWK;
+            publicKey: JWK;
         }, options: Omit<KVNamespacePutOptions, "metadata"> & {
             metadata?: {
                 expiration: number;
@@ -306,7 +74,7 @@ export declare class Keyset {
             }> | undefined;
         }) => Promise<void>;
         delete: (key: string) => Promise<void>;
-        list: (limit?: number, cursor?: string | undefined) => Promise<KVNamespaceListResult<Partial<{
+        list: (limit?: number, cursor?: string) => Promise<KVNamespaceListResult<Partial<{
             expiration: number;
         }>, string>>;
         prefix: `${string}_keyset`;
@@ -327,3 +95,4 @@ export declare class Keyset {
     }>;
     private getSigningKeyMemo?;
 }
+export {};

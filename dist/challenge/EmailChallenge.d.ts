@@ -1,4 +1,3 @@
-/// <reference types="@cloudflare/workers-types/experimental" />
 import type { EmptyObject, SetOptional } from 'type-fest';
 import { footerLink } from './utils/codeEmailBody';
 import { type EmailTypes } from '../email';
@@ -33,7 +32,7 @@ export declare class EmailChallenge {
     constructor(options: SetOptional<EmailChallengeOptions, keyof typeof EmailChallenge.defaultOpts>, 
     /** @ignore */
     store?: {
-        get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number | undefined) => Promise<KVNamespaceGetWithMetadataResult<ReturnPartial extends true ? Partial<import("type-fest/source/jsonify").JsonifyObject<{
+        get: <ReturnPartial extends boolean = true>(key: string, cacheTtl?: number) => Promise<KVNamespaceGetWithMetadataResult<ReturnPartial extends true ? Partial<import("type-fest/source/jsonify").JsonifyObject<{
             expectedCode: string;
         }>> : import("type-fest/source/jsonify").JsonifyObject<{
             expectedCode: string;
@@ -47,7 +46,7 @@ export declare class EmailChallenge {
             metadata?: EmptyObject | import("type-fest/source/jsonify").JsonifyObject<{}> | undefined;
         }) => Promise<void>;
         delete: (key: string) => Promise<void>;
-        list: (limit?: number, cursor?: string | undefined) => Promise<KVNamespaceListResult<Partial<EmptyObject>, string>>;
+        list: (limit?: number, cursor?: string) => Promise<KVNamespaceListResult<Partial<EmptyObject>, string>>;
         prefix: `${string}_email_challenge`;
     }, 
     /** @ignore */
@@ -55,17 +54,14 @@ export declare class EmailChallenge {
         ttlMinutes: number;
     } & {
         actionKey: string;
-        kvNamespace: KVNamespace<string>;
+        kvNamespace: KVNamespace;
         from: EmailTypes.Contact;
         dkim: EmailTypes.DKIM;
         mock: boolean;
         text: {
             subjectWithCode: (code: string) => string;
             expiresInMinutes: (minutes: number) => string;
-            supportFooter: (createLink: (p: {
-                href: string;
-                text: string;
-            }) => string) => string;
+            supportFooter: (createLink: typeof footerLink) => string;
             title: string;
             subtitle: string;
         };

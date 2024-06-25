@@ -23,8 +23,7 @@ class EmailChallenge {
     return crypto.getRandomValues(new Uint32Array(1))[0].toString().slice(0, 6);
   };
   #sendCodeViaEmail = (expectedCode) => {
-    if (this.config.mock)
-      return console.log(`dev: should send code ${expectedCode} to email ${this.email}`);
+    if (this.config.mock) return console.log(`dev: should send code ${expectedCode} to email ${this.email}`);
     const { dkim, from, text: t, ttlMinutes, mock } = this.config;
     const to = { email: this.email, name: this.username };
     const subject = t.subjectWithCode(expectedCode);
